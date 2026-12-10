@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ixkanil / The Ember Caldera · Low-Poly 3D Diorama</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #1a1026;
+      color: #f8eee2;
+      font-family: "Georgia", "Songti SC", "Noto Serif SC", serif;
+      user-select: none;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+
+    /* Bottom-left editorial title block (matches cinematic low-poly diorama aesthetic) */
+    .title-overlay {
+      position: fixed; left: 28px; bottom: 26px; z-index: 20;
+      max-width: min(460px, 56vw);
+      pointer-events: none;
+      text-shadow: 0 2px 18px rgba(10, 5, 16, 0.72);
+    }
+    .title-line {
+      display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;
+      line-height: 1.1;
+    }
+    .title-main {
+      font-size: clamp(26px, 3vw, 40px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff6ec;
+    }
+    .title-sep {
+      font-size: clamp(20px, 2.2vw, 30px);
+      color: rgba(255, 224, 190, 0.45);
+      font-weight: 300;
+    }
+    .title-sub {
+      font-size: clamp(22px, 2.4vw, 34px);
+      font-style: italic;
+      font-weight: 400;
+      color: rgba(255, 232, 206, 0.88);
+    }
+    .title-desc {
+      margin-top: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", sans-serif;
+      font-size: clamp(11.5px, 1.05vw, 13.5px);
+      line-height: 1.5;
+      color: rgba(248, 234, 218, 0.72);
+    }
+
+    /* Bottom-right glassmorphic control pill bar */
+    .control-bar {
+      position: fixed; right: 24px; bottom: 22px; z-index: 25;
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(28, 19, 32, 0.56);
+      border: 1px solid rgba(255, 226, 196, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 34px rgba(8, 4, 14, 0.42);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", sans-serif;
+    }
+    .seg-group {
+      display: flex; align-items: center; gap: 2px;
+      padding: 2px;
+      border-radius: 10px;
+      background: rgba(14, 10, 20, 0.42);
+    }
+    .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: rgba(248, 236, 224, 0.72);
+      font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover { color: #fff6ec; background: rgba(255, 255, 255, 0.07); }
+    .ctrl-btn.active {
+      color: #fff6ec;
+      background: rgba(255, 200, 140, 0.18);
+      border-color: rgba(255, 205, 145, 0.34);
+    }
+    .ctrl-btn.night-active {
+      color: #ece6ff;
+      background: rgba(114, 104, 214, 0.34);
+      border-color: rgba(164, 154, 255, 0.42);
+    }
+    .ctrl-btn.orbit-active {
+      color: #d8fff0;
+      background: rgba(42, 148, 124, 0.28);
+      border-color: rgba(74, 216, 184, 0.38);
+    }
+    .ctrl-btn.event-btn {
+      color: #ffd8c2;
+      background: rgba(186, 78, 36, 0.28);
+      border-color: rgba(245, 134, 72, 0.38);
+    }
+    .ctrl-btn.event-btn.active {
+      color: #fff8f0;
+      background: linear-gradient(135deg, rgba(235, 96, 36, 0.85), rgba(196, 54, 24, 0.88));
+      border-color: rgba(255, 198, 128, 0.72);
+      box-shadow: 0 0 18px rgba(255, 112, 38, 0.48);
+    }
+    .dot-indicator {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .orbit-active .dot-indicator {
+      background: #4cf0c8;
+      box-shadow: 0 0 8px #4cf0c8;
+    }
+
+    @media (max-width: 760px) {
+      .title-overlay { left: 16px; right: 16px; bottom: 82px; max-width: none; }
+      .control-bar { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "papercraft/": "./"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <div class="title-overlay">
+    <div class="title-line">
+      <span class="title-main" id="title-main">Ixkanil</span>
+      <span class="title-sep">/</span>
+      <span class="title-sub" id="title-sub">The Ember Caldera</span>
+    </div>
+    <p class="title-desc" id="title-desc"></p>
+  </div>
+
+  <div class="control-bar" id="control-bar">
+    <div class="seg-group">
+      <button class="ctrl-btn active" id="btn-day" type="button">☀ Day</button>
+      <button class="ctrl-btn" id="btn-night" type="button">☾ Night</button>
+    </div>
+    <button class="ctrl-btn orbit-active" id="btn-orbit" type="button">
+      <span>◎ Orbit</span>
+      <span class="dot-indicator"></span>
+    </button>
+    <button class="ctrl-btn event-btn" id="btn-event" type="button">
+      <span>▲ <span id="event-label">Eruption</span></span>
+    </button>
+  </div>
+
+  <script type="module">
+    import { DIORAMA_META } from './diorama-data.example.js';
+    import { createLowPolyStage } from './stage-lowpoly.js';
+
+    document.getElementById('title-main').textContent = DIORAMA_META.title;
+    document.getElementById('title-sub').textContent = DIORAMA_META.subtitle;
+    document.getElementById('title-desc').textContent = DIORAMA_META.description;
+    document.getElementById('event-label').textContent = DIORAMA_META.eventLabel || 'Event';
+    document.title = `${DIORAMA_META.title} / ${DIORAMA_META.subtitle}`;
+
+    const btnDay = document.getElementById('btn-day');
+    const btnNight = document.getElementById('btn-night');
+    const btnOrbit = document.getElementById('btn-orbit');
+    const btnEvent = document.getElementById('btn-event');
+
+    let state = {
+      isNight: Boolean(DIORAMA_META.defaultNight),
+      autoOrbit: Boolean(DIORAMA_META.defaultOrbit),
+      eventActive: false,
+    };
+
+    function syncUI(s) {
+      state = { ...state, ...s };
+      btnDay.classList.toggle('active', !state.isNight);
+      btnNight.classList.toggle('night-active', state.isNight);
+      btnOrbit.classList.toggle('orbit-active', state.autoOrbit);
+      btnEvent.classList.toggle('active', state.eventActive);
+    }
+
+    const stage = await createLowPolyStage({
+      container: document.getElementById('stage'),
+      onStateChange: syncUI,
+    });
+    syncUI(state);
+
+    btnDay.addEventListener('click', () => stage.setNight(false));
+    btnNight.addEventListener('click', () => stage.setNight(true));
+    btnOrbit.addEventListener('click', () => stage.setAutoOrbit(!state.autoOrbit));
+    btnEvent.addEventListener('click', () => stage.setEventActive(!state.eventActive));
+  </script>
+</body>
+</html>

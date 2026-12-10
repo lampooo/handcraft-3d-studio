@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Handcraft 3D Studio · Low-Poly 浮空微缩沙盘电影宣传片舞台</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      background: #140c20;
+      color: #f8eee2;
+      font-family: "Georgia", "Songti SC", "Noto Serif SC", serif;
+      position: relative;
+    }
+    #stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+    /* Subtle cinematic vignette (NO paper borders, NO sliding doors) */
+    .cinema-vignette {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(20, 10, 30, 0) 56%, rgba(10, 5, 18, 0.42) 100%),
+        linear-gradient(180deg, rgba(10, 5, 18, 0.16) 0%, rgba(10, 5, 18, 0) 18%, rgba(10, 5, 18, 0) 76%, rgba(10, 5, 18, 0.44) 100%);
+    }
+
+    .title-overlay {
+      position: absolute; left: 3.2vw; bottom: 3.8vh; z-index: 12; pointer-events: none;
+      max-width: 52vw;
+      text-shadow: 0 3px 20px rgba(8, 4, 14, 0.78);
+      transition: opacity 0.25s ease;
+    }
+    .title-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; line-height: 1.08; }
+    .title-main { font-size: clamp(32px, 3.2vw, 54px); font-weight: 700; color: #fff6ec; letter-spacing: 0.02em; }
+    .title-sep { font-size: clamp(24px, 2.5vw, 40px); color: rgba(255, 224, 190, 0.42); font-weight: 300; }
+    .title-sub { font-size: clamp(26px, 2.6vw, 44px); font-style: italic; font-weight: 400; color: rgba(255, 232, 206, 0.88); }
+    .title-desc {
+      margin-top: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", sans-serif;
+      font-size: clamp(13px, 1.05vw, 18px); line-height: 1.5;
+      color: rgba(248, 234, 218, 0.76);
+    }
+
+    /* Live HUD badge mirroring the interactive control bar */
+    .hud-bar {
+      position: absolute; right: 2.8vw; bottom: 3.4vh; z-index: 12; pointer-events: none;
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 9px; border-radius: 14px;
+      background: rgba(26, 17, 30, 0.58);
+      border: 1px solid rgba(255, 226, 196, 0.18);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 34px rgba(8, 4, 14, 0.44);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", sans-serif;
+    }
+    .hud-seg { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: rgba(14, 10, 20, 0.44); }
+    .hud-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; border: 1px solid transparent;
+      font-size: 14px; font-weight: 600; color: rgba(248, 236, 224, 0.64);
+      white-space: nowrap;
+    }
+    .hud-pill.day-on { color: #fff6ec; background: rgba(255, 200, 140, 0.22); border-color: rgba(255, 205, 145, 0.36); }
+    .hud-pill.night-on { color: #ece6ff; background: rgba(114, 104, 214, 0.36); border-color: rgba(164, 154, 255, 0.44); }
+    .hud-pill.orbit-on { color: #d8fff0; background: rgba(42, 148, 124, 0.28); border-color: rgba(74, 216, 184, 0.38); }
+    .hud-pill.event-idle { color: #ffd8c2; background: rgba(186, 78, 36, 0.24); border-color: rgba(245, 134, 72, 0.34); }
+    .hud-pill.event-on {
+      color: #fff8f0;
+      background: linear-gradient(135deg, rgba(235, 96, 36, 0.88), rgba(196, 54, 24, 0.90));
+      border-color: rgba(255, 198, 128, 0.78);
+      box-shadow: 0 0 22px rgba(255, 112, 38, 0.55);
+    }
+    .orbit-dot { width: 7px; height: 7px; border-radius: 50%; background: #4cf0c8; box-shadow: 0 0 8px #4cf0c8; }
+
+    /* Portrait 9:16 safe-zone tuning */
+    body.portrait .title-overlay { left: 6vw; right: 6vw; bottom: 13vh; max-width: none; }
+    body.portrait .title-main { font-size: 52px; }
+    body.portrait .title-sub { font-size: 40px; }
+    body.portrait .title-desc { font-size: 20px; }
+    body.portrait .hud-bar { left: 50%; right: auto; transform: translateX(-50%); bottom: 6.5vh; }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "papercraft/": "../"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="cinema-vignette"></div>
+
+  <div class="title-overlay" id="title-overlay">
+    <div class="title-line">
+      <span class="title-main" id="title-main">Ixkanil</span>
+      <span class="title-sep">/</span>
+      <span class="title-sub" id="title-sub">The Ember Caldera</span>
+    </div>
+    <p class="title-desc" id="title-desc"></p>
+  </div>
+
+  <div class="hud-bar" id="hud-bar">
+    <div class="hud-seg">
+      <div class="hud-pill day-on" id="pill-day">☀ Day</div>
+      <div class="hud-pill" id="pill-night">☾ Night</div>
+    </div>
+    <div class="hud-pill orbit-on" id="pill-orbit">◎ Orbit <span class="orbit-dot"></span></div>
+    <div class="hud-pill event-idle" id="pill-event">▲ <span id="pill-event-label">Eruption</span></div>
+  </div>
+
+  <script type="module">
+    import { DIORAMA_META } from '../diorama-data.example.js';
+    import { createLowPolyStage } from '../stage-lowpoly.js';
+
+    const params = new URLSearchParams(location.search);
+    const isPortrait = window.innerHeight > window.innerWidth || params.get('aspect') === '9:16';
+    const DURATION = Number(params.get('duration') || 10.0);
+    const hideHud = params.get('hud') === '0';
+    if (isPortrait) document.body.classList.add('portrait');
+    if (hideHud) document.getElementById('hud-bar').style.display = 'none';
+
+    document.getElementById('title-main').textContent = DIORAMA_META.title;
+    document.getElementById('title-sub').textContent = DIORAMA_META.subtitle;
+    document.getElementById('title-desc').textContent = DIORAMA_META.description;
+    document.getElementById('pill-event-label').textContent = DIORAMA_META.eventLabel || 'Eruption';
+
+    const pillDay = document.getElementById('pill-day');
+    const pillNight = document.getElementById('pill-night');
+    const pillEvent = document.getElementById('pill-event');
+
+    const engine = await createLowPolyStage({ container: document.getElementById('stage') });
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / Math.max(1e-5, e1 - e0));
+      return t * t * (3 - 2 * t);
+    };
+
+    const distScale = isPortrait ? 1.42 : 1.0;
+
+    // Normalized showcase choreography (adapts cleanly to 5s, 10s, 20s, or 38s):
+    //   0.00 -> 0.35 : Golden sunset orbit establishing cutaway basalt island & terraced city
+    //   0.35 -> 0.62 : Smooth Day -> Night transition as windows & lava channels ignite
+    //   0.62 -> 1.00 : Eruption climax (towering volcanic smoke plume, surging embers, subtle seismic shake)
+    function seek(sec) {
+      const t = clamp(sec, 0, DURATION);
+      const u = t / DURATION;
+
+      // Smooth 200-degree cinematic orbit keeping entire cutaway island cleanly framed
+      const startAngle = 0.85;
+      const angle = startAngle + u * (Math.PI * 1.12);
+      const radiusBase = u < 0.55
+        ? lerp(31.5, 26.8, smoothstep(0.0, 0.55, u))
+        : lerp(26.8, 30.8, smoothstep(0.55, 1.0, u));
+      const radius = radiusBase * distScale;
+
+      const camY = u < 0.55
+        ? lerp(16.8, 15.0, smoothstep(0.0, 0.55, u))
+        : lerp(15.0, 17.6, smoothstep(0.55, 1.0, u));
+
+      // State curves: Day -> Night -> Eruption climax
+      const nightMix = smoothstep(0.32, 0.56, u);
+      const eventIntensity = smoothstep(0.60, 0.72, u);
+
+      // Subtle cinema camera shake synced to eruption intensity
+      const shake = eventIntensity * 0.14;
+      const sx = Math.sin(t * 39.0) * shake;
+      const sy = Math.cos(t * 47.0) * shake * 0.65;
+
+      engine.setNightMix(nightMix);
+      engine.setEventIntensity(eventIntensity);
+      engine.setCamera(
+        [Math.cos(angle) * radius + sx, camY + sy, Math.sin(angle) * radius],
+        [0, lerp(-0.3, 0.9, eventIntensity), 0],
+      );
+      engine.renderAtTime(t);
+
+      // Sync HUD pills visually
+      const isNight = nightMix > 0.45;
+      pillDay.classList.toggle('day-on', !isNight);
+      pillNight.classList.toggle('night-on', isNight);
+      pillEvent.classList.toggle('event-on', eventIntensity > 0.2);
+      pillEvent.classList.toggle('event-idle', eventIntensity <= 0.2);
+    }
+
+    function getSfxCues() {
+      return [
+        { type: 'ambient_wind', time: 0.0, dur: DURATION, gain: 0.55 },
+        { type: 'camera_whoosh', time: 0.15, dur: Math.min(1.8, DURATION * 0.22), gain: 0.50 },
+        { type: 'night_chime', time: DURATION * 0.34, gain: 0.78 },
+        { type: 'eruption_burst', time: DURATION * 0.61, dur: DURATION * 0.38, gain: 0.92 },
+        { type: 'deep_rumble', time: DURATION * 0.62, dur: DURATION * 0.38, gain: 0.85 },
+      ];
+    }
+
+    seek(0);
+    const api = { seek, duration: DURATION, getSfxCues };
+    window.__VIDEO__ = api;
+    window.__PROMO__ = api;
+  </script>
+</body>
+</html>

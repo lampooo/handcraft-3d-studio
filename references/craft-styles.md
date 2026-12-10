@@ -1,18 +1,19 @@
-# 3D 立体有声绘本 · 三大手工材质工艺主题全链路配方（Craft Themes）
+# Handcraft 3D Studio · 四大视觉工艺风格全链路配方（Craft Styles）
 
-本 Skill 支持 **3 套从根源上完全不同的手工材质工艺主题**（区别于单纯的灯光/UI 调色板）。选定工艺主题后，**精灵图集生图 Prompt、抠图描边规则、3D 地面底图与折叠建筑画笔、灯光桌面配置、以及宣传片视觉语言**将全链路切换。
+本 Skill 支持 **4 套从根源上完全不同的视觉与材质工艺风格**（区别于单纯的灯光/UI 调色板），并与终端交付形态（交互展台、长卷、绘本、探索/解谜玩法、横竖屏宣传片、海报套图）完全解耦。选定风格后，**资产管线、3D 建景语言、灯光大气与宣传片运镜语法**将全链路切换。
 
 ---
 
-## 工艺总览
+## 风格总览
 
-| Craft ID | 工艺名称 | 视觉标杆 | 适用题材 |
+| Craft ID | 风格名称 | 视觉标杆 | 适用题材 |
 | --- | --- | --- | --- |
-| `cardstock` | **水彩卡纸**（默认经典） | [samples/craft-0-watercolor-cardstock.jpg](samples/craft-0-watercolor-cardstock.jpg) | 历史典故、成语故事、传统民间传说 |
-| `papercut` | **镂空纸雕**（光影灯箱） | [samples/craft-1-papercut-lightbox.jpg](samples/craft-1-papercut-lightbox.jpg) | 东方神话、诗词意境、博物馆文创风、节庆贺岁故事 |
-| `clay` | **黏土毛毡**（定格微缩） | [samples/craft-2-clay-felt-diorama.jpg](samples/craft-2-clay-felt-diorama.jpg) | 亲子绘本、低幼动物寓言、温馨童话、定格动画感故事 |
+| `cardstock` | **水彩卡纸**（默认经典） | [samples/craft-0-watercolor-cardstock.jpg](samples/craft-0-watercolor-cardstock.jpg) | 历史典故、成语故事、传统民间传说、绘本长卷 |
+| `papercut` | **镂空纸雕**（光影灯箱） | [samples/craft-1-papercut-lightbox.jpg](samples/craft-1-papercut-lightbox.jpg) | 东方神话、诗词意境、博物馆文创风、节庆贺岁 |
+| `clay` | **黏土毛毡**（定格微缩） | [samples/craft-2-clay-felt-diorama.jpg](samples/craft-2-clay-felt-diorama.jpg) | 亲子绘本、动物寓言、温馨童话、定格动画短片 |
+| `lowpoly` | **低面微缩**（几何浮岛） | [samples/craft-3-lowpoly-diorama.jpg](samples/craft-3-lowpoly-diorama.jpg) | 建筑/城市/地貌剖面展台、奇幻浮岛、交互小游戏、品牌/科普电影感宣传片 |
 
-> **展示要求**：向用户展示三大手工工艺供选择时，必须一次性嵌入展示全部 3 张标杆样图（`craft-0-watercolor-cardstock.jpg`、`craft-1-papercut-lightbox.jpg`、`craft-2-clay-felt-diorama.jpg`），缺一不可。
+> **展示要求**：向用户展示视觉工艺风格供选择时，必须一次性嵌入展示全部 4 张标杆样图（`craft-0-watercolor-cardstock.jpg`、`craft-1-papercut-lightbox.jpg`、`craft-2-clay-felt-diorama.jpg`、`craft-3-lowpoly-diorama.jpg`），缺一不可。
 
 ---
 
@@ -94,3 +95,25 @@ uv run --with pillow --with numpy python ~/.agents/skills/handcraft-3d-studio/sc
      - 彻底移除前景 2D 拉幕、巨型贴图斜扫与双扇木窗/花窗；
      - 改用 **定格硬切（Pop Cut + 1 拍微距快门微闪）**、**圆润复古虹膜圈转场（Stop-Motion Iris Wipe）**、**同一摄影棚内实体微距摇移推焦（Macro Dolly）** 与 **逐帧弹现（Pop-on）**；
      - 渲染可传 `--stop-motion-fps 12` 赋予全片统一 12fps 胶片拍二质感（且提速 2.5 倍）；SFX 只使用 `clay_pop`、`felt_brush`、`soft_thud`、`shutter_tick`、`sparkle_chime`，严禁混入翻纸或木窗声。
+
+---
+
+## 工艺 3：低面微缩（`lowpoly`）
+
+参考标杆图：`references/samples/craft-3-lowpoly-diorama.jpg`（完整建景、Nano Banana 3 资产增强与宣传片流水线详见 `references/lowpoly-style-guide.md`）
+
+### 1. 风格核心与适用范围
+- **真 3D 几何雕塑感**：摒弃 2.5D 平面纸片立牌与木桌面台座，全部建筑、地形、植被、水体与小角色均以干净棱角分明的 **3D 低面体（Low-Poly）** 构成，整体以**悬空剖面浮岛**漂浮在绘本渐变天空与飘动云海之间；
+- **全形态通用**：既可做交互式 3D 城市/自然/科普/品牌微缩展台、多章节浮岛漫游，也可做《纪念碑谷》式等轴正交交互与解谜小游戏，并原生支持导出 16:9 / 9:16 电影级 60fps 宣传片与高清海报。
+
+### 2. 材质与资产双模式管线
+- **纯代码零依赖模式（开箱即用）**：直接复用 `templates/core/lowpoly-kit.js`（剖面浮岛、建筑体块、无黑烟 GLSL 体积火焰/圣火炬、动态流体/熔岩/温泉、星夜发光水晶与星河）+ Web Audio 五声音阶交互音景，**不需要生成 `#FF00FF` 品红底 2D 精灵图**；
+- **Nano Banana 3 可选增强模式**：若环境配置了 `GEMINI_API_KEY`，可用 `scripts/generate_assets_nb3.py` + `templates/lowpoly/assets.js` 一键增强 1:1 像素对齐 PBR 贴图（Albedo / OpenGL Normal / Roughness）、4:1 建筑装饰条 Trim Sheet、原生 RGBA 透明贴花/视差云海/UI 徽章、2K 16:9 绘本昼夜天空，以及 **2K 透明烫金电影主标题卡**（搭配 `PMREMGenerator` 柔光环境与 `toneMapped: false` + `toSRGB` 天空精确还原）。
+
+### 3. 3D 动效、光影与宣传片语法（严禁套用纸片翻折或 12fps 抖动！）
+- **双态昼夜氛围**：原生支持白昼暮光（紫金渐变）↔ 星夜荧光（深靛星河 + 村落暖灯窗格 + 发光水晶/岩浆）一键平滑切换；
+- **丝滑 60fps 建筑机械与运镜**：采用阻尼 90° 旋转、垂直滑升、地底涌现、柔和推拉镜（`zoomDrift`）与 360° 环绕运镜（`orbitReveal`）；严禁套用纸片 90° 翻立、木窗拉幕或 12fps 抽帧抖动；
+- **宣传片双路径产出**：
+  - 交互展台/多幕故事/小游戏推荐接入 `templates/lowpoly/trailer-director.js`（`?trailer=1` 纯净无 UI 导演模式），通过 **`ego-browser` 60fps 音画同步实机录屏** → `ffmpeg` `fadeblack` 叠化 + 深色压光 + 2K 透明烫金主标题定格 + Pixabay 免版权 BGM 混音（详见 `references/lowpoly-style-guide.md`）；
+  - 纯动画沙盘也可走 `templates/video/stage-video-lowpoly.example.html` + `scripts/render_video.py` 确定性逐帧合成。
+

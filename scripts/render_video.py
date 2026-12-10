@@ -174,6 +174,66 @@ def _soft_meow(pitch: float = 1.0, dur: float = 0.36, vol: float = 0.32) -> np.n
     return sig * env * vol
 
 
+def _ambient_wind(dur: float = 5.0, vol: float = 0.22, seed: int = 211) -> np.ndarray:
+    """High-altitude gentle atmospheric wind bed for floating low-poly worlds."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(seed)
+    raw = rng.standard_normal(n)
+    freqs = np.fft.rfftfreq(n, 1.0 / SR)
+    spec = np.fft.rfft(raw)
+    band = np.exp(-0.5 * ((freqs - 260.0) / 140.0) ** 2) + 0.45 * np.exp(-0.5 * ((freqs - 640.0) / 220.0) ** 2)
+    shaped = np.fft.irfft(spec * band, n=n)
+    shaped /= max(1e-6, float(np.max(np.abs(shaped))))
+    swell = 0.72 + 0.28 * np.sin(2 * np.pi * 0.22 * t + 0.6)
+    fade = np.minimum(1.0, t / 0.45) * np.minimum(1.0, np.maximum(0.0, (dur - t) / 0.55))
+    return shaped * swell * fade * vol
+
+
+def _night_chime(dur: float = 1.65, vol: float = 0.34) -> np.ndarray:
+    """Ethereal twilight-to-night harmonic bell shimmer (D5 + A5 + F#6)."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    notes = [(587.33, 0.0, 0.52), (880.0, 0.11, 0.38), (1479.98, 0.22, 0.22)]
+    sig = np.zeros(n, dtype=np.float64)
+    for freq, delay, amp in notes:
+        dt = np.maximum(0.0, t - delay)
+        mask = (t >= delay).astype(np.float64)
+        env = mask * np.minimum(1.0, dt / 0.018) * np.exp(-dt * 2.6)
+        sig += (np.sin(2 * np.pi * freq * dt) + 0.22 * np.sin(2 * np.pi * freq * 2.0 * dt)) * env * amp
+    return sig * vol
+
+
+def _deep_rumble(dur: float = 2.0, vol: float = 0.48, seed: int = 313) -> np.ndarray:
+    """Low seismic / volcanic tectonic rumble."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(seed)
+    raw = rng.standard_normal(n)
+    freqs = np.fft.rfftfreq(n, 1.0 / SR)
+    spec = np.fft.rfft(raw)
+    band = np.exp(-0.5 * ((freqs - 58.0) / 36.0) ** 2)
+    low = np.fft.irfft(spec * band, n=n)
+    low /= max(1e-6, float(np.max(np.abs(low))))
+    sub = 0.42 * np.sin(2 * np.pi * (44.0 + 7.0 * np.sin(2 * np.pi * 0.9 * t)) * t)
+    env = np.minimum(1.0, t / 0.25) * np.minimum(1.0, np.maximum(0.0, (dur - t) / 0.45))
+    return (low * 0.78 + sub) * env * vol
+
+
+def _eruption_burst(dur: float = 1.9, vol: float = 0.58, seed: int = 419) -> np.ndarray:
+    """Volcanic eruption impact boom + roaring flame & crackling embers."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(seed)
+    f = 42.0 + 98.0 * np.exp(-t * 9.0)
+    boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1.0, t / 0.012) * np.exp(-t * 2.4) * 0.85
+    roar = _noise_whoosh(dur, 180.0, 1400.0, 0.65, seed + 1) * np.exp(-t * 0.85)
+    crackle_imp = (rng.random(n) > 0.9965).astype(np.float64) * rng.uniform(0.3, 1.0, n)
+    crackle = np.convolve(crackle_imp, np.exp(-np.arange(180) / 28.0), mode="same") * 0.35
+    fade = np.minimum(1.0, np.maximum(0.0, (dur - t) / 0.35))
+    return (boom + roar + crackle) * fade * vol
+
+
 def _add_stereo(buf: np.ndarray, mono: np.ndarray, start_sec: float, pan: float = 0.0, gain: float = 1.0) -> None:
     i0 = int(round(start_sec * SR))
     if i0 >= buf.shape[0] or i0 + len(mono) <= 0:
@@ -270,6 +330,21 @@ def build_sfx_track(duration: float, cues: list[dict], out_wav: Path) -> None:
         elif ctype == "soft_meow":
             pitch = float(cue.get("pitch", 1.0))
             _add_stereo(sfx, _soft_meow(pitch, 0.36, 0.36), t0, float(cue.get("pan", 0.0)), gain)
+        elif ctype == "ambient_wind":
+            d = float(cue.get("dur", 5.0))
+            _add_stereo(sfx, _ambient_wind(d, 0.24, seed), t0, 0.0, gain)
+        elif ctype == "night_chime":
+            d = float(cue.get("dur", 1.65))
+            _add_stereo(sfx, _night_chime(d, 0.38), t0, 0.0, gain)
+        elif ctype == "deep_rumble":
+            d = float(cue.get("dur", 2.0))
+            _add_stereo(sfx, _deep_rumble(d, 0.48, seed), t0, 0.0, gain)
+        elif ctype == "eruption_burst":
+            d = float(cue.get("dur", 1.9))
+            _add_stereo(sfx, _eruption_burst(d, 0.58, seed), t0, 0.0, gain)
+        elif ctype == "camera_whoosh":
+            d = float(cue.get("dur", 1.2))
+            _add_stereo(sfx, _noise_whoosh(d, 140.0, 680.0, 0.26, seed), t0, 0.0, gain)
 
     # Light wooden studio ambience tail
     out = sfx.copy()

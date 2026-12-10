@@ -1,36 +1,44 @@
 ---
 name: handcraft-3d-studio
-description: "通用 3D 手工微缩视觉创作工坊。以三大手工材质工艺（手绘水彩厚卡纸、镂空雕纸光影灯箱、黏土羊毛毡定格微缩）为内核，一次建景、全形态复用输出：(A) 交互式 3D 微缩场景网页、(B) 多页 3D 立体有声绘本、(C) 16:9 横屏与 9:16 竖屏电影级宣传片、(D) 高清海报与小红书 3:4 套图。适用于 3D 视觉场景、微缩动画、立体书、雕纸灯箱、黏土微缩、品牌/产品故事展台、科普微缩图解、节日贺卡及配套短片与社媒海报。"
+description: "通用 3D 手工微缩视觉创作工坊。以四大视觉工艺风格（水彩卡纸、镂空纸雕、黏土毛毡、低面微缩）为内核，一次建景、全形态复用输出：(A) 交互式 3D 微缩场景/展台/交互体验、(B) 多页 3D 立体有声绘本、(C) 16:9 横屏与 9:16 竖屏电影级宣传片、(D) 高清海报与小红书 3:4 套图。适用于 3D 视觉场景、低面体浮岛、微缩动画、互动小游戏、立体书、雕纸灯箱、黏土微缩、品牌/产品故事展台、科普微缩图解及配套短片与社媒海报。"
 ---
 
 # Handcraft 3D Studio · 通用 3D 手工微缩视觉创作工坊
 
-本 Skill 将 **「手工材质工艺内核」** 与 **「终端交付形态」** 解耦，让任意主题（品牌故事、产品发布、科普图解、节日贺卡、历史典故、儿童绘本、城市/建筑微缩）只需完成一次 3D 手工建景，即可无缝派生 4 种专业交付物：
+本 Skill 将 **「视觉工艺风格内核」** 与 **「终端交付形态」** 解耦，让任意主题（品牌故事、产品发布、科普图解、城市/建筑微缩、奇幻浮岛、交互小游戏、历史典故、儿童绘本、节日贺卡）只需完成一次 3D 建景，即可无缝派生 4 种专业交付物：
 
 | 交付形态 | 适用场景 | 复用模板与工具 |
 | --- | --- | --- |
-| **Mode A · 交互式 3D 微缩展台 / 滚动长卷网页** | 单幕交互展台（产品/品牌/科普/贺卡）或**多章节/历史垂直滚动长卷沙盘**（如《历史的变迁》十三朝长卷） | `templates/core/` + `templates/scene/`（含滚动传送带长卷范式） |
+| **Mode A · 交互式 3D 微缩展台 / 滚动长卷 / 交互体验** | 单幕交互展台（产品/品牌/科普/建筑浮岛）、**多章节垂直滚动长卷沙盘**，或基于 `lowpoly` 风格的**互动漫游/解谜小游戏** | `templates/core/` + `templates/scene/` 或 `templates/lowpoly/` |
 | **Mode B · 多页 3D 立体有声绘本** | 历史典故、儿童寓言、连续多章节交互有声故事书 | `templates/core/` + `templates/storybook/` + `generate_narration.py` |
-| **Mode C · 横竖屏电影级宣传片** | 16:9（公众号/B站/YouTube）或 9:16（抖音/视频号/小红书）宣传片与开场动画 | `templates/video/` + `fetch_pixabay_bgm.py` + `render_video.py` |
-| **Mode D · 高清海报与小红书 3:4 套图** | 1242×1656 小红书图文套图、16:9 横版海报、9:16 竖版封面、纯净 KV | `templates/poster/` + `render_posters.py` |
+| **Mode C · 横竖屏电影级宣传片** | 16:9（公众号/B站/YouTube）或 9:16（抖音/视频号/小红书）宣传片、游戏实机预告与开场动画 | `templates/video/` 或 `templates/lowpoly/trailer-director.js` + Pixabay BGM + `ffmpeg` / `render_video.py` |
+| **Mode D · 高清海报与小红书 3:4 套图** | 1242×1656 小红书图文套图、16:9 横版海报、9:16 竖版封面、昼夜双生 KV | `templates/poster/` + `render_posters.py` |
 
-三大内置手工材质工艺主题（详见 `references/craft-styles.md`，含标杆样图）：
+四大内置视觉工艺风格（详见 `references/craft-styles.md`，含标杆样图）：
 1. **`cardstock`**（水彩卡纸 · 剪纸立体书）— 默认推荐，温暖宣纸水彩 + 5px 暖白手剪边 + 真实 3D 折叠结构
 2. **`papercut`**（镂空纸雕 · 光影灯箱）— 电影级深景深纵深 + 内部暖琥珀背光 + 0px 锐利镂空边缘
-3. **`clay`**（黏土毛毡 · 定格微缩）— 治愈系软陶指纹质感 + 羊毛毡草地 + 棉花球炊烟 + 0px 实体厚片
+3. **`clay`**（黏土毛毡 · 定格微缩）— 治愈系软陶指纹质感 + 羊毛毡草地 + 棉花球炊烟 + 12fps 拍二定格
+4. **`lowpoly`**（低面微缩 · 几何浮岛）— 真 3D 低面体建筑积木 + 悬空剖面浮岛 + 暮光/星夜双态大气 + 可选 Nano Banana 3 PBR/2K 增强 & 60fps 实机电影宣传片（详见 `references/lowpoly-style-guide.md`）
 
 ---
 
 ## 核心铁律（Hard Rules）
 
-1. **先问清形态与工艺，再动工**：在明确交付形态（可多选组合）和手工工艺主题前，不直接生成资产。
-2. **策划/分镜确认闸门**：任何资产生成前，必须先给出视觉方案/分镜/机位清单，通过 `AskQuestion` 经用户明确确认后再开始生图与写代码。
+1. **不可绕过的启动硬闸门（STOP GATE · 无论制作什么必须先执行）**：
+   - 收到任何创作请求后，**哪怕用户在首句已经提到了某个风格词或明确了主题，第一轮回复也严禁创建目录、严禁写任何代码、严禁调用任何生图/构建脚本**；
+   - **必须先做两件事，且全部合在第一轮一次完成**：
+     1. 在正文里一次性用 Markdown 嵌入展示 `references/samples/` 下**全部 4 张风格设计样图**（缺一不可）；
+     2. 紧接着强制弹出一次 `AskQuestion`，**必问两题**：① 选择视觉风格（4 选 1）；② 是否需要使用生图工具让画面更精致（3 选 1：Nano Banana / GPT-image / 纯代码生成）；若交付形态尚未明确，在同一次弹窗里顺带勾选交付形态。
+   - **必须停下来等待用户选择完成**，才允许进入后续策划、生图与建景。
+2. **策划/分镜确认闸门**：拿到 Step 1 全部选择后，在动工生图或写代码前，必须先给出视觉方案/分镜/机位清单，通过 `AskQuestion` 经用户明确确认后再开始动工。
 3. **单件彻底独立拆分、清晰五官与精灵质检铁律**：
    - **严禁把多个人物、树木、器物与地台合成一整块大背景板**：人物一律按**单人独立全身立牌**生成，建筑为**纯净单体建筑**（不附带连体树林与大块地面），树木、山石、桥亭、花灯、器物、花丛与祥云均为独立散件，各自拥有独立的 `(x, z)` 地面坐标、投影与微动效；
    - **人物五官清晰铁律（严禁无脸白剪影）**：任何工艺（含 `papercut` 镂空纸雕）中的人物都必须具备清晰的工笔/手绘眉眼鼻嘴与表情神态，严禁空白人脸；
-   - **双模式精灵管线（有生图用生图，无生图自动走纯代码手工工艺引擎）**：
-     - **有生图工具环境**（如 Cursor `GenerateImage` 或已配置生图 MCP）：用纯品红 `#FF00FF` 底、2×2/2×3 稀疏网格批量生图，严禁 AI 直接画汉字（牌匾留白后用系统字体绘制）；抠图必须传 `--craft-style <id>` 并用 `Read` 目检 `_qa_grid.png`（核查五官完整、无孔洞品红残底、无邻格边界碎片）；
-     - **无生图工具环境**（如原生 Claude Code、Codex、DeepSeek harness，或用户要求 100% 纯代码零生图）：**自动切换到 `references/procedural-craft-sprites.md` 与 `templates/core/craft-artist.js` 的纯代码手工工艺管线**，按所选工艺严格执行纸纤维/叠层落影/真镂空（`cardstock`/`papercut`）或 3D 球面体积着色+零硬黑描边+指纹压痕+羊毛毡绒丝（`clay`），严禁画成扁平矢量图标或像素级复制粘贴不同角色。
+   - **三档画面资产生成解法（执行前必问，全不可用自动纯代码兜底）**：
+     - **方案 1 · Nano Banana（Google 系）**：支持 **配 `GEMINI_API_KEY` 直连**（`scripts/generate_assets_nb3.py`，精准控制透明 RGBA / 1:1 PBR 法线粗糙度 / 4:1 Trim / 2K 绘本天空与烫金标题卡）或 **本机 `agy` CLI 免配 Key**（委托内置 `image-generator` 子代理）；
+     - **方案 2 · GPT-image（OpenAI 系）**：支持 **配 `OPENAI_API_KEY` 直连**（`scripts/generate_assets_gpt_image.py`，支持原生透明底与精细质感）或 **本机 `codex` CLI / 客户端内置生图工具**（如 Cursor `GenerateImage`、生图 MCP，免配 Key）；
+     - **方案 3 · 纯代码生成（零依赖兜底）**：不调用任何外部生图 API 或 CLI，100% 走内置程序化引擎（`cardstock`/`papercut`/`clay` 走 `references/procedural-craft-sprites.md` + `templates/core/craft-artist.js`；`lowpoly` 走 `templates/core/lowpoly-kit.js`）。若前两种方案在本机既无 Key 也无对应 CLI/内置工具，如实告知并一键无痛切回纯代码生成，绝不卡死流程。
+   - **抠图与目检规范**：用 2D 图集生图（`cardstock`/`papercut`/`clay`）时采用纯品红 `#FF00FF` 底或原生透明底，严禁 AI 直接画汉字（牌匾留白后用系统字体绘制）；抠图必须传 `--craft-style <id>` 并用 `Read` 目检 `_qa_grid.png`（核查五官完整、无孔洞残底、无碎片）。
 4. **物理防呆、工艺动效分流与滚动长卷范式**：严守 `references/scene-craft-rules.md` 全部铁律：
    - 局部 `bridge` 拱高、人车相位绑定、朝向一致、特效高度合理、多帧实拍审图；严禁脚底白色底条与地面光圈；
    - **历史/多章节不擅自合并 & 极简克制 UI**：历史朝代、系列章节等题材未经用户同意严禁擅自合并，每一章节展现专属名场面；**滚动长卷网页默认采用「微缩俯视长卷推进 + 按纵深 Z 坐标波浪式逐件 90° 弹性弹立/折倒」动效**，界面默认极简（仅留标题 + 左侧信息介绍卡 + 右侧滚动刻度尺），**不未经要求堆砌 360° 赏析、近观聚焦按钮或对比总表弹窗**；
@@ -44,20 +52,32 @@ description: "通用 3D 手工微缩视觉创作工坊。以三大手工材质�
 
 ## 标准 6 步通用工作流
 
-### Step 1：需求拆解与关键选择（AskQuestion）
+### Step 1：强制启动闸门 — 展示 4 张风格设计样图 + 一次弹窗锁死风格与生图方案（不可跳过！）
 
-若用户指令尚未明确以下关键项，用一次 `AskQuestion` 收集：
-1. **交付形态（支持多选组合）**：
-   - 交互式 3D 微缩场景网页（Mode A）
-   - 多页 3D 立体有声绘本（Mode B）
-   - 横屏 16:9 / 竖屏 9:16 电影级宣传片（Mode C）
-   - 高清海报 / 小红书 3:4 多图套图（Mode D）
-2. **手工材质工艺主题（单选，决定从生图到 3D 渲染的全部质感）**：
-   - **必做（缺一不可）**：在调用 `AskQuestion` 询问工艺前，必须在对话正文里一次性用 Markdown 嵌入展示 `references/samples/` 下的**全部 3 张同构图工艺标杆样图**（严禁漏展任意一张）：
-     1. `cardstock` — 水彩卡纸（默认推荐）：`<skill目录>/references/samples/craft-0-watercolor-cardstock.jpg`
-     2. `papercut` — 镂空纸雕：`<skill目录>/references/samples/craft-1-papercut-lightbox.jpg`
-     3. `clay` — 黏土毛毡：`<skill目录>/references/samples/craft-2-clay-felt-diorama.jpg`
-3. **（仅选了 Mode B 有声书或 Mode C 口播视频时追问）配音引擎与分流流程**：
+> **HARD STOP RULE**：无论用户首句怎么写、准备制作什么内容，本步**无条件强制执行**，严禁因用户提过某个风格词而跳过。完成本步前不得建目录、不得写代码、不得生成任何文件。
+
+1. **正文必展全部 4 张设计样图（缺一不可）**：
+   在调用 `AskQuestion` 之前，必须在对话正文里一次性用 Markdown 嵌入展示 `references/samples/` 下的全部 4 张风格标杆样图，并简述各自特点：
+   - `cardstock` — 水彩卡纸（默认推荐）：`<skill目录>/references/samples/craft-0-watercolor-cardstock.jpg`
+   - `papercut` — 镂空纸雕：`<skill目录>/references/samples/craft-1-papercut-lightbox.jpg`
+   - `clay` — 黏土毛毡：`<skill目录>/references/samples/craft-2-clay-felt-diorama.jpg`
+   - `lowpoly` — 低面微缩：`<skill目录>/references/samples/craft-3-lowpoly-diorama.jpg`
+2. **强制同一次 `AskQuestion` 必问以下问题（省一轮对话，但绝不可漏问）**：
+   - **必问题 1 · 选择视觉工艺风格（单选）**：`cardstock（水彩卡纸）` / `papercut（镂空纸雕）` / `clay（黏土毛毡）` / `lowpoly（低面微缩）`
+   - **必问题 2 · 是否需要使用生图工具让画面更精致（单选）**：
+     - `Nano Banana（Google 系：支持配 GEMINI_API_KEY 或本机 agy CLI 免 Key，推荐）`
+     - `GPT-image（OpenAI 系：支持配 OPENAI_API_KEY 或本机 codex CLI / 客户端内置生图工具）`
+     - `不用生图工具，直接纯代码生成（零生图依赖）`
+   - **条件必问题 3 · 交付形态（若首句未明确，一并放入同一次弹窗，支持多选）**：
+     - 交互式 3D 微缩场景/展台/互动体验（Mode A）
+     - 多页 3D 立体有声绘本（Mode B）
+     - 横屏 16:9 / 竖屏 9:16 电影级宣传片（Mode C）
+     - 高清海报 / 小红书 3:4 多图套图（Mode D）
+3. **拿到用户回复后的静默检测与分流**：
+   - **选了 Nano Banana**：静默检测环境变量/`.env` 是否有 `GEMINI_API_KEY`，以及本机是否有 `command -v agy`；若两者俱无，清晰引导任选其一（配置 `GEMINI_API_KEY` 或登录 `agy` CLI），并允许一键回退至纯代码生成；
+   - **选了 GPT-image**：静默检测环境变量/`.env` 是否有 `OPENAI_API_KEY`、本机是否有 `command -v codex` 或当前客户端是否已挂载内置生图工具（如 Cursor `GenerateImage` / 生图 MCP）；若均不可用，清晰引导配置或一键回退至纯代码生成；
+   - **选了纯代码生成**（或上述生图方式均不可用）：直接走零依赖纯代码管线。
+4. **（仅选了 Mode B 有声书或 Mode C 口播视频时追问）配音引擎与分流流程**：
    - **第一步：询问配音引擎（锁定原文，禁止意译）**。弹窗选项必须保留 `edge-tts` 与 `Fish Audio` 原名，**严禁将 `edge-tts` 擅自改写为「内置中文朗读」「系统朗读」或「默认中文语音」**：
      - `edge-tts（免费免 Key，微软神经网络语音，推荐）`
      - `Fish Audio（拟人情感更强，需本机配置 FISH_API_KEY）`
@@ -80,27 +100,22 @@ description: "通用 3D 手工微缩视觉创作工坊。以三大手工材质�
 
 用 `AskQuestion` 确认「方案通过，开始制作 / 需要调整细节」后再进入 Step 3。
 
-### Step 3：统一工艺精灵生产与音频准备（双模式自动分流）
+### Step 3：按选定解法生产视觉资产与音频
 
-根据当前 Agent 环境是否具备生图工具（以及用户是否指定「纯代码模式」）自动分流：
+根据 Step 1 用户选定的 **画面资产生成解法** 与 **视觉工艺风格** 自动分流：
 
-- **模式 A · 生图工具可用（默认，如 Cursor `GenerateImage` 或生图 MCP）**：
-  1. **生成精灵图集**：按 `references/craft-styles.md` 中所选工艺的专属生图 Prompt（统一 `#FF00FF` 纯品红底、正视平视、间距 ≥18%、禁止 AI 写汉字）调用生图工具批量生成图集。
-  2. **按工艺自动精抠与汉字后处理**：
-     ```bash
-     uv run --with pillow --with numpy python ~/.agents/skills/handcraft-3d-studio/scripts/extract_sprites.py \
-       --craft-style <cardstock|papercut|clay> \
-       --config ./assets/sheets/extract_config.json \
-       --out-dir ./assets/sprites
-     ```
-     - `cardstock` 自动启用 `rim_px=5` 暖白手剪边；`papercut` 与 `clay` 自动 `rim_px=0` 保持锐利镂空或饱满黏土实体边。
-- **模式 B · 无生图工具（如原生 Claude Code / Codex / DeepSeek harness）或用户要求 100% 纯代码**：
-  1. **先读 `references/procedural-craft-sprites.md`**，并复用 `templates/core/craft-artist.js` 中的对应工艺绘制原语（`createCardstockArtist` / `createPapercutArtist` / `createClayArtist`）绘制全部透明底单件精灵：
-     - `cardstock`：宣纸纤维 + 水彩边缘晕染 + 多层叠压暖影 + 暖白手剪外边；
-     - `papercut`：0px 锐利切刀边 + 真穿透镂空孔洞 + 工笔五官；
-     - `clay`：零硬黑描边 + 偏心径向 3D 体积着色 + 软陶颗粒与轻指纹压痕 + 黑亮珠子眼与牙签压痕嘴 + 羊毛毡短绒与棉花球。
-  2. 可在浏览器运行时直接转为 `CanvasTexture`，或离线导出高分辨率透明 PNG 存入 `./assets/sprites/` 并拼出 `_qa_grid.png`。
-- **共同必做质检**：无论走模式 A 还是模式 B，必须用 `Read` 检查 `_qa_grid.png`（确认五官清晰、无下巴/颈部重叠黑块、无截断、无扁平贴纸感或残底）。
+- **解法 1 · Nano Banana（Google 系：配 Key 或 `agy` CLI）**：
+  - **配 `GEMINI_API_KEY` 直连**：编写项目级 `jobs.json`，运行 `scripts/generate_assets_nb3.py --jobs ./jobs.json --out-dir ./assets`；
+    - 选 `cardstock` / `papercut` / `clay` 时：生成单件精灵图集（可优先用原生 `transparent: true` 或 `#FF00FF` 底 + `extract_sprites.py --craft-style <id>` 精抠）；
+    - 选 `lowpoly` 时：生成 1:1 像素对齐 PBR（Albedo / OpenGL Normal / Roughness）、4:1 Trim Sheet、RGBA 贴花/云海、2K 16:9 绘本天空及 2K 透明烫金标题卡，并自动更新 `assets/manifest.json`（详见 `references/lowpoly-style-guide.md`）。
+  - **本机 `agy` CLI 免配 Key**：使用 `agy --print "Use the built-in image-generator subagent (invoke_subagent) to generate one image: <prompt>. Return the exact saved file path and stop." --effort low --print-timeout 10m` 委托内置 `image-generator` 子代理生成并拷贝至项目 `./assets/`（严禁要求主代理直接调 `generate_image`）。
+- **解法 2 · GPT-image（OpenAI 系：配 Key 或 `codex` CLI / 客户端内置生图）**：
+  - **配 `OPENAI_API_KEY` 直连**：复用同一份 `jobs.json`，运行 `scripts/generate_assets_gpt_image.py --jobs ./jobs.json --out-dir ./assets`（支持原生 `background: "transparent"` 与自动刷新 `manifest.json`）；
+  - **本机 `codex` CLI 或客户端内置生图工具（如 Cursor `GenerateImage` / 生图 MCP）**：直接调用对应 CLI 或内置工具按所选风格 Prompt 生成资产；若产出为 `#FF00FF` 品红底图集，再用 `scripts/extract_sprites.py --craft-style <cardstock|papercut|clay>` 精抠（`cardstock` 自动 `rim_px=5`，`papercut`/`clay` 自动 `rim_px=0`）。
+- **解法 3 · 纯代码生成（零生图依赖，或上述均不可用时的通用兜底）**：
+  - 选 `cardstock` / `papercut` / `clay`：**先读 `references/procedural-craft-sprites.md`**，复用 `templates/core/craft-artist.js`（`createCardstockArtist` / `createPapercutArtist` / `createClayArtist`）绘制全部透明底单件精灵，可运行时转 `CanvasTexture` 或离线导出 PNG 与 `_qa_grid.png`；
+  - 选 `lowpoly`：直接进入 Step 4 用 `templates/core/lowpoly-kit.js` 程序化构建真 3D 低面体建筑、剖面浮岛、体积光与角色。
+- **共同必做质检**：无论走哪种解法，所有生成的精灵图集、PBR 贴图与透明标题卡均必须用 `Read` 目检（确认无错字、透明边缘干净、人物五官清晰、无截断或残底）。
 - **（按需）生成配音与实测时间戳**：若含 Mode B 朗读或 Mode C 口播，运行 `scripts/generate_narration.py`（详见 `references/voices-guide.md`）。
 
 ### Step 4：搭建共享 3D 微缩场景核心
@@ -108,7 +123,9 @@ description: "通用 3D 手工微缩视觉创作工坊。以三大手工材质�
 在目标项目目录中搭建扁平且自包含的 3D 工程：
 - **复制共享核心**：将 `templates/core/` 下全部文件（`lib/`、`sprite-card.js`、`paints-craft.js`、`craft-artist.js`、`themes.js`、`actor-choreo.js`）复制到项目根目录；
 - **按主形态装配入口**：
-  - **Mode A（交互展台）**：复制 `templates/scene/`（`index.html`、`stage-scene.js`、`scene-data.example.js` → `scene-data.js`、`scene-builder.example.js` → `scene-builder.js`），按所选 `craftStyle` 搭好建筑、精灵与点击热区；
+  - **Mode A（交互展台 / 探索与解谜体验）**：
+    - `cardstock` / `papercut` / `clay`：复制 `templates/scene/`（`index.html`、`stage-scene.js`、`scene-data.example.js` → `scene-data.js`、`scene-builder.example.js` → `scene-builder.js`）；
+    - **`lowpoly`（低面微缩）**：复制 `templates/core/lowpoly-kit.js` + `templates/lowpoly/`（`stage-lowpoly.js`、`assets.js`、`trailer-director.js`、`index.html`），按 `references/lowpoly-style-guide.md` 搭建剖面浮岛、昼夜双态大气及可选互动机关/等轴视觉错觉。
   - **Mode B（立体绘本）**：复制 `templates/storybook/`（`index.html`、`popup-book.js`、`story-data.example.js` → `story-data.js`、`page-builders.example.js` → `page-builders.js`），编写全书 3D 分页与机关动画；
 - **材质氛围微调（可选）**：`themes.js` 的 7 套氛围色板可在同一工艺之上实时切换昼夜/季节光影（详见 `references/themes-guide.md`）。
 
@@ -116,10 +133,13 @@ description: "通用 3D 手工微缩视觉创作工坊。以三大手工材质�
 
 两项均直接复用 Step 4 的同一套 3D 舞台，**零重复建模**：
 
-- **派生宣传片（Mode C，详见 `references/video-and-music-guide.md`）**：
-  1. **按工艺选择对应视频舞台模板**：
+- **派生宣传片（Mode C，详见 `references/video-and-music-guide.md` 与 `references/lowpoly-style-guide.md`）**：
+  1. **按风格选择对应视频路径与模板**：
      - `cardstock` / `papercut` → 复制 `templates/video/stage-video.example.html`；
-     - **`clay`（黏土毛毡）→ 必用 `templates/video/stage-video-stopmotion.example.html`**（纯定格硬切 / 12fps 拍二 / 非循环剧情表演 + 自动动作拟音 / 缝线奶油卡片，渲染加 `--stop-motion-fps 12`）。
+     - **`clay`（黏土毛毡）→ 必用 `templates/video/stage-video-stopmotion.example.html`**（纯定格硬切 / 12fps 拍二 / 非循环剧情表演 + 自动动作拟音 / 缝线奶油卡片，渲染加 `--stop-motion-fps 12`）；
+     - **`lowpoly`（低面微缩）→ 支持双路径**：
+       - **60fps 实机电影模式（推荐，适合交互展台/多幕浮岛/小游戏）**：引入 `templates/lowpoly/trailer-director.js`（`?trailer=1` 纯净无 UI），用 `ego-browser` 锁定 `1920×1080` 或 `1080×1920` 实机录制（先点击解锁 Web Audio），先出 5s 小样确认，再走 Pixabay 选歌 + `ffmpeg` 60fps `fadeblack` 叠化 + 深色压光与 2K 透明烫金主标题卡 + 立体声混音（完整细节见 `references/lowpoly-style-guide.md`）；
+       - **离线确定性动画模式**：复制 `templates/video/stage-video-lowpoly.example.html` + `scripts/render_video.py`。
   2. 先渲染 10 秒 SFX 底片：
      ```bash
      uv run --with playwright --with numpy python ~/.agents/skills/handcraft-3d-studio/scripts/render_video.py \

@@ -6,15 +6,16 @@
 
 ---
 
-## 三大内置手工材质工艺
+## 四大内置视觉工艺风格
 
-开工前会自动展示三套同构图工艺标杆样图供选择：
+开工前会自动展示四套风格标杆样图供选择：
 
 | 工艺 ID | 风格名称 | 视觉特征与动效 | 标杆样图 |
 | --- | --- | --- | --- |
 | `cardstock` | **水彩卡纸**（默认） | 温暖宣纸水彩 + 5px 暖白手剪边 + 3D 铰链折立 | ![水彩卡纸](./references/samples/craft-0-watercolor-cardstock.jpg) |
 | `papercut` | **镂空纸雕** | 0px 锐利激光镂空 + 暖琥珀光影灯箱 + 真透光投影 | ![镂空纸雕](./references/samples/craft-1-papercut-lightbox.jpg) |
 | `clay` | **黏土毛毡** | 软陶体积感与指纹质感 + 羊毛毡草地 + 12fps 定格动画 | ![黏土毛毡](./references/samples/craft-2-clay-felt-diorama.jpg) |
+| `lowpoly` | **低面微缩** | 真 3D 低面体建筑积木 + 悬空剖面浮岛 + 昼夜双态与 60fps 实机电影宣传片 | ![低面微缩](./references/samples/craft-3-lowpoly-diorama.jpg) |
 
 ---
 
@@ -25,9 +26,10 @@
   - **Mode B**：多页 3D 立体有声绘本（含音字同步高亮与自动翻页）
   - **Mode C**：16:9 横屏 / 9:16 竖屏电影级宣传片（本地 Chrome 逐帧渲染 + FFmpeg 合成，不走 AI 视频模型抽卡）
   - **Mode D**：高清海报与小红书 3:4 多图套图
-- **双模式单件贴图管线（全客户端开箱即用）**：
-  - **AI 生图增强模式**：在自带生图工具的环境（如 Cursor 或配置了生图 MCP）自动生成品红底精灵图集并精抠质检；
-  - **100% 纯代码模式**：在无生图工具的环境（如原生 Claude Code、Codex、DeepSeek harness）自动切换至内置 `craft-artist.js` 纯代码手工绘制引擎（含三大工艺专属画法），无需额外 API 也能跑通。
+- **三档画面资产生成解法（全客户端自适应 + 纯代码兜底）**：
+  - **方案 1 · Nano Banana（Google 系）**：支持 `GEMINI_API_KEY` 直连（`scripts/generate_assets_nb3.py`，含 1:1 PBR / 原生 RGBA / 2K 绘本天空与烫金标题卡）或本机 `agy` CLI（内置 `image-generator` 子代理，免配 Key）；
+  - **方案 2 · GPT-image（OpenAI 系）**：支持 `OPENAI_API_KEY` 直连（`scripts/generate_assets_gpt_image.py`，共用同一套 `jobs.json`）或本机 `codex` CLI / 客户端内置生图工具；
+  - **方案 3 · 100% 纯代码生成（零依赖兜底）**：在无生图环境或未配置 Key 时自动切换至内置 `craft-artist.js` / `lowpoly-kit.js` 程序化手工与 3D 渲染引擎，无需额外 API 也能完整跑通。
 - **七套联动色彩主题**：宣纸古韵、青绿山水、水墨江南、星夜奇幻、樱粉绘本、敦煌壁画、北欧森林。
 - **内置中文配音与免费配乐工作流**：
   - 配音支持免费免 Key 的 `edge-tts`（附带离线 4 音色网页试听器 `references/samples/voices/audition.html`）与拟人感更强的 `Fish Audio`；
